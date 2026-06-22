@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>FunnelOS PRO</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0A0D14;color:#F1F5F9;font-family:Inter,system-ui,sans-serif;min-height:100vh}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:#111827}::-webkit-scrollbar-thumb{background:#1E2D45;border-radius:2px}
+.app{display:flex;height:100vh;overflow:hidden}
+.sb{width:220px;min-width:220px;background:#111827;border-right:1px solid #1E2D45;display:flex;flex-direction:column;overflow-y:auto}
+.sb-logo{padding:18px 16px;border-bottom:1px solid #1E2D45;display:flex;align-items:center;gap:8px}
+.sb-logo-icon{width:32px;height:32px;background:linear-gradient(135deg,#6366F1,#8B5CF6);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.sb-logo-text{font-size:17px;font-weight:700}
+.sb-logo-badge{font-size:9px;font-weight:600;color:#6366F1;background:#312E81;padding:1px 5px;border-radius:3px;margin-left:4px}
+.sb-nav{flex:1;padding:8px 0}
+.sb-sec{padding:8px 16px 4px;font-size:10px;font-weight:600;color:#64748B;letter-spacing:.08em;text-transform:uppercase}
+.sb-ni{display:flex;align-items:center;gap:10px;padding:9px 16px;cursor:pointer;font-size:13px;color:#94A3B8;transition:background .12s;position:relative}
+.sb-ni:hover{background:#1A2235;color:#F1F5F9}
+.sb-ni.on{background:#312E81;color:#818CF8}
+.sb-ni.on::before{content:'';position:absolute;left:0;top:0;bottom:0;width:2px;background:#6366F1}
+.sb-foot{padding:12px 16px;border-top:1px solid #1E2D45}
+.sb-ws{display:flex;align-items:center;gap:8px;padding:8px 10px;background:#1A2235;border-radius:8px;border:1px solid #1E2D45}
+.sb-wsa{width:24px;height:24px;border-radius:6px;background:linear-gradient(135deg,#F59E0B,#F43F5E);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:white;flex-shrink:0}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.topbar{height:54px;background:#111827;border-bottom:1px solid #1E2D45;display:flex;align-items:center;padding:0 20px;gap:12px;flex-shrink:0}
+.topbar-title{font-size:17px;font-weight:700}
+.content{flex:1;overflow-y:auto;padding:20px}
+.card{background:#111827;border:1px solid #1E2D45;border-radius:12px;padding:18px;margin-bottom:14px}
+.card-sm{background:#1A2235;border:1px solid #1E2D45;border-radius:10px;padding:12px}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;border:none;font-family:inherit;transition:all .12s;white-space:nowrap}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn-p{background:#6366F1;color:white}.btn-p:hover:not(:disabled){background:#818CF8}
+.btn-s{background:#1A2235;color:#F1F5F9;border:1px solid #1E2D45}.btn-s:hover{border-color:#6366F1;color:#6366F1}
+.btn-g{background:transparent;color:#94A3B8;border:1px solid transparent}.btn-g:hover{background:#1A2235;color:#F1F5F9}
+.btn-sm{padding:5px 10px;font-size:12px}.btn-icon{padding:7px}.btn-full{width:100%;justify-content:center}
+.badge{display:inline-flex;align-items:center;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:600}
+.be{background:#064E3B;color:#10B981}.ba{background:#312E81;color:#818CF8}.bam{background:#78350F;color:#F59E0B}.br{background:#4C0519;color:#F43F5E}.bm{background:#1A2235;color:#94A3B8}
+.inp{background:#1A2235;border:1px solid #1E2D45;border-radius:8px;padding:8px 12px;font-size:13px;color:#F1F5F9;outline:none;font-family:inherit;width:100%}
+.inp:focus{border-color:#6366F1}
+.lbl{font-size:12px;font-weight:500;color:#94A3B8;margin-bottom:5px}
+.fg{margin-bottom:12px}
+.sg{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.sc{background:#111827;border:1px solid #1E2D45;border-radius:12px;padding:16px}
+.sl{font-size:12px;color:#64748B;margin-bottom:6px}
+.sv{font-size:22px;font-weight:700}
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{font-size:11px;font-weight:600;color:#64748B;text-transform:uppercase;letter-spacing:.05em;padding:9px 12px;text-align:left;border-bottom:1px solid #1E2D45;white-space:nowrap}
+.tbl td{padding:11px 12px;border-bottom:1px solid #1E2D4522;font-size:13px;color:#94A3B8;vertical-align:middle}
+.tbl tr:hover td{background:#1A2235}
+.tbl td:first-child{color:#F1F5F9;font-weight:500}
+.av{border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;color:white;flex-shrink:0;font-size:12px}
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:200;align-items:center;justify-content:center;padding:16px}
+.modal-bg.on{display:flex}
+.modal{background:#111827;border:1px solid #1E2D45;border-radius:16px;padding:24px;width:100%;max-width:460px;max-height:90vh;overflow-y:auto}
+.modal-t{font-size:18px;font-weight:700;margin-bottom:18px}
+.al{padding:11px 14px;border-radius:10px;font-size:13px;margin-bottom:14px;display:flex;align-items:center;gap:9px}
+.al-e{background:#064E3B;color:#10B981;border:1px solid #10B98133}
+.al-r{background:#4C051922;color:#F43F5E;border:1px solid #F43F5E33}
+.tabs{display:flex;gap:2px;background:#1A2235;border-radius:8px;padding:3px;margin-bottom:18px}
+.tab{padding:6px 14px;border-radius:6px;font-size:13px;font-weight:500;cursor:pointer;color:#64748B;transition:all .12s}
+.tab.on{background:#111827;color:#F1F5F9;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.srch{display:flex;align-items:center;gap:8px;background:#1A2235;border:1px solid #1E2D45;border-radius:8px;padding:6px 12px}
+.srch input{background:none;border:none;outline:none;font-size:13px;color:#F1F5F9;flex:1;font-family:inherit}
+.srch input::placeholder{color:#64748B}
+.tog{width:36px;height:20px;border-radius:20px;transition:.2s;position:relative;cursor:pointer;flex-shrink:0;border:none;padding:0}
+.tog-t{position:absolute;top:3px;width:14px;height:14px;background:white;border-radius:50%;transition:.2s}
+.sh{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:8px}
+.st{font-size:15px;font-weight:700;color:#F1F5F9}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.spin{animation:spin .7s linear infinite}
+.ld{width:7px;height:7px;border-radius:50%;background:#10B981;display:inline-block;animation:pulse 2s infinite}
+.view{display:none}.view.on{display:block}
+.empty{text-align:center;padding:44px 20px}
+.empty-icon{font-size:36px;margin-bottom:10px}
+@media(max-width:768px){
+  .sb{position:fixed;top:0;left:0;bottom:0;transform:translateX(-100%);transition:transform .25s ease;z-index:50;height:100vh}
+  .sb.on{transform:translateX(0);box-shadow:6px 0 30px rgba(0,0,0,.5)}
+  .hb{display:flex!important}
+  .sg{grid-template-columns:1fr 1fr}
+  .content{padding:14px 12px}
+}
+.hb{display:none;background:none;border:none;cursor:pointer;padding:6px;color:#F1F5F9;align-items:center}
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:40}
+.overlay.on{display:block}
+</style>
+</head>
+<body>
+
+<div class="overlay" id="overlay" onclick="closeSb()"></div>
+
+<div class="app">
+<!-- SIDEBAR -->
+<div class="sb" id="sidebar">
+  <div class="sb-logo">
+    <div class="sb-logo-icon">🚀</div>
+    <div class="sb-logo-text">FunnelOS<span class="sb-logo-badge">PRO</span></div>
+  </div>
+  <div class="sb-nav" id="sb-nav"></div>
+  <div class="sb-foot">
+    <div class="sb-ws">
+      <div class="sb-wsa">A</div>
+      <div style="flex:1;font-size:12px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Mi Workspace</div>
+      <span class="badge be" style="font-size:9px">● Live</span>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <button class="hb" id="hb" onclick="toggleSb()">☰</button>
+    <div class="topbar-title" id="topbar-title">Dashboard</div>
+    <div style="margin-left:auto;display:flex;align-items:center;gap:8px">
+      <button class="btn btn-g btn-sm" onclick="loadAll()" title="Actualizar">↺</button>
+      <span class="badge be" style="font-size:10px">● Supabase</span>
+    </div>
+  </div>
+  <div class="content">
+    <div id="alert-global"></div>
+    <div id="loading" style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:260px;gap:12px">
+      <div style="width:28px;height:28px;border:3px solid #1E2D45;border-top:3px solid #6366F1;border-radius:50%" class="spin"></div>
+      <span style="font-size:14px;color:#64748B">Conectando con Supabase...</span>
+    </div>
+    <div id="views" style="display:none">
+      <div id="v-dashboard" class="view on"></div>
+      <div id="v-funnels" class="view"></div>
+      <div id="v-crm" class="view"></div>
+      <div id="v-email" class="view"></div>
+      <div id="v-checkout" class="view"></div>
+      <div id="v-analytics" class="view"></div>
+      <div id="v-settings" class="view"></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-bg" id="modal">
+  <div class="modal">
+    <div class="modal-t" id="modal-title">Modal</div>
+    <div id="modal-body"></div>
+    <div id="modal-footer" style="display:flex;gap:10px;margin-top:14px">
+      <button class="btn btn-s btn-full" onclick="closeModal()">Cancelar</button>
+      <button class="btn btn-p btn-full" id="modal-save-btn" onclick="modalSave()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const SURL = "https://xplikrxnwfcyivehxfvq.supabase.co";
+const SKEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhwbGlrcnhud2ZjeWl2ZWh4ZnZxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIxNTMzMTEsImV4cCI6MjA5NzcyOTMxMX0.HFlRTNLfgXqDombGkmLlckzYLNnLVlirCroTCWNNvNE";
+const sb = supabase.createClient(SURL, SKEY);
+
+let DATA = { contacts:[], funnels:[], orders:[], campaigns:[] };
+let currentView = "dashboard";
+let modalSaveFn = null;
+
+const avColors = ["#6366F1","#F59E0B","#10B981","#F43F5E","#8B5CF6","#4A90E2"];
+const ini = n => n ? n.split(" ").map(x=>x[0]).join("").toUpperCase().slice(0,2) : "?";
+
+const NAV = [
+  {id:"dashboard",label:"Dashboard",icon:"📊",sec:null},
+  {id:"funnels",label:"Funnels",icon:"🚀",sec:"Construir"},
+  {id:"crm",label:"CRM",icon:"👥",sec:"Ventas"},
+  {id:"email",label:"Email Marketing",icon:"📧",sec:"Ventas"},
+  {id:"checkout",label:"Checkout / Órdenes",icon:"💳",sec:"Pagos"},
+  {id:"analytics",label:"Analytics",icon:"📈",sec:"Datos"},
+  {id:"settings",label:"Configuración",icon:"⚙️",sec:"Sistema"},
+];
+
+function buildNav() {
+  const nav = document.getElementById("sb-nav");
+  let lastSec = null, html = "";
+  NAV.forEach(item => {
+    if(item.sec !== lastSec) { if(item.sec) html += `<div class="sb-sec">${item.sec}</div>`; lastSec = item.sec; }
+    html += `<div class="sb-ni ${item.id===currentView?'on':''}" onclick="navigate('${item.id}')" id="ni-${item.id}">${item.icon} <span>${item.label}</span></div>`;
+  });
+  nav.innerHTML = html;
+}
+
+function navigate(id) {
+  currentView = id;
+  document.querySelectorAll(".sb-ni").forEach(el => el.classList.remove("on"));
+  const ni = document.getElementById("ni-"+id);
+  if(ni) ni.classList.add("on");
+  document.querySelectorAll(".view").forEach(el => el.classList.remove("on"));
+  const v = document.getElementById("v-"+id);
+  if(v) v.classList.add("on");
+  document.getElementById("topbar-title").textContent = NAV.find(n=>n.id===id)?.label || "Dashboard";
+  closeSb();
+  renderView(id);
+}
+
+function toggleSb() { document.getElementById("sidebar").classList.toggle("on"); document.getElementById("overlay").classList.toggle("on"); }
+function closeSb() { document.getElementById("sidebar").classList.remove("on"); document.getElementById("overlay").classList.remove("on"); }
+
+async function loadAll() {
+  try {
+    const [c,f,o,e] = await Promise.all([
+      sb.from("contacts").select().order("created_at",{ascending:false}),
+      sb.from("funnels").select().order("created_at",{ascending:false}),
+      sb.from("orders").select().order("created_at",{ascending:false}),
+      sb.from("email_campaigns").select().order("created_at",{ascending:false}),
+    ]);
+    DATA.contacts = c.data||[]; DATA.funnels = f.data||[];
+    DATA.orders = o.data||[]; DATA.campaigns = e.data||[];
+    document.getElementById("loading").style.display = "none";
+    document.getElementById("views").style.display = "block";
+    renderView(currentView);
+  } catch(e) {
+    document.getElementById("loading").innerHTML = `<div class="al al-r">❌ Error: ${e.message}</div>`;
+  }
+}
+
+function flash(msg, type="e") {
+  const el = document.getElementById("alert-global");
+  el.innerHTML = `<div class="al al-${type}">${type==="e"?"✅":"❌"} ${msg}</div>`;
+  setTimeout(()=>el.innerHTML="", 3500);
+}
+
+function openModal(title, bodyHTML, saveFn) {
+  document.getElementById("modal-title").textContent = title;
+  document.getElementById("modal-body").innerHTML = bodyHTML;
+  modalSaveFn = saveFn;
+  document.getElementById("modal").classList.add("on");
+}
+function closeModal() { document.getElementById("modal").classList.remove("on"); modalSaveFn=null; }
+function modalSave() { if(modalSaveFn) modalSaveFn(); }
+
+// ─── RENDER VIEWS ─────────────────────────────────────────────────────────────
+function renderView(id) {
+  const renders = { dashboard:renderDashboard, funnels:renderFunnels, crm:renderCRM, email:renderEmail, checkout:renderCheckout, analytics:renderAnalytics, settings:renderSettings };
+  if(renders[id]) renders[id]();
+}
+
+function renderDashboard() {
+  const rev = DATA.orders.filter(o=>o.status==="completed").reduce((s,o)=>s+(+o.amount||0),0);
+  const score = DATA.contacts.length ? Math.round(DATA.contacts.reduce((s,c)=>s+(+c.score||0),0)/DATA.contacts.length) : 0;
+  document.getElementById("v-dashboard").innerHTML = `
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:18px;flex-wrap:wrap">
+      <span class="ld"></span><span style="font-size:13px;color:#64748B">Conectado a Supabase en tiempo real</span>
+      <span style="margin-left:auto" class="badge be">● Live</span>
+    </div>
+    <div class="sg">
+      <div class="sc" style="border-top:2px solid #6366F1"><div class="sl">Contactos</div><div class="sv" style="color:#6366F1">${DATA.contacts.length}</div></div>
+      <div class="sc" style="border-top:2px solid #10B981"><div class="sl">Revenue</div><div class="sv" style="color:#10B981">$${rev.toLocaleString()}</div></div>
+      <div class="sc" style="border-top:2px solid #F59E0B"><div class="sl">Funnels activos</div><div class="sv" style="color:#F59E0B">${DATA.funnels.filter(f=>f.status==="active").length}</div></div>
+      <div class="sc" style="border-top:2px solid #8B5CF6"><div class="sl">Score prom.</div><div class="sv" style="color:#8B5CF6">${score}</div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+      <div class="card">
+        <div class="sh"><div class="st">Contactos recientes</div></div>
+        ${DATA.contacts.length===0?'<p style="color:#64748B;text-align:center;padding:20px 0">Añadí contactos en CRM</p>':''}
+        ${DATA.contacts.slice(0,5).map((c,i)=>`
+          <div style="display:flex;align-items:center;gap:9px;padding:7px 0;border-bottom:1px solid #1E2D4522">
+            <div class="av" style="width:28px;height:28px;background:${avColors[i%6]}">${ini(c.name)}</div>
+            <div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${c.name}</div><div style="font-size:11px;color:#64748B">${c.stage}</div></div>
+            <span style="font-size:12px;font-weight:600;color:${+c.score>80?'#10B981':+c.score>50?'#F59E0B':'#F43F5E'}">${c.score}</span>
+          </div>`).join("")}
+      </div>
+      <div class="card">
+        <div class="sh"><div class="st">Mis Funnels</div></div>
+        ${DATA.funnels.length===0?'<p style="color:#64748B;text-align:center;padding:20px 0">Creá tu primer funnel</p>':''}
+        ${DATA.funnels.slice(0,5).map(f=>`
+          <div style="display:flex;align-items:center;gap:9px;padding:7px 0;border-bottom:1px solid #1E2D4522">
+            <div style="width:8px;height:8px;border-radius:50%;background:${f.status==='active'?'#10B981':f.status==='paused'?'#F59E0B':'#64748B'};flex-shrink:0"></div>
+            <div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${f.name}</div><div style="font-size:11px;color:#64748B">${f.type}</div></div>
+            <span class="badge ${f.status==='active'?'be':'bm'}">${f.status}</span>
+          </div>`).join("")}
+      </div>
+    </div>`;
+}
+
+function renderFunnels() {
+  const TYPES = ["Lead Generation","Webinar","Product Launch","Membership","Appointment Booking","Ecommerce","SaaS","Coaching"];
+  document.getElementById("v-funnels").innerHTML = `
+    <div class="sh">
+      <div><div class="st" style="font-size:19px">Mis Funnels</div><div style="font-size:13px;color:#64748B">${DATA.funnels.length} funnels · ${DATA.funnels.filter(f=>f.status==="active").length} activos</div></div>
+      <button class="btn btn-p" onclick="newFunnel()">+ Crear Funnel</button>
+    </div>
+    ${DATA.funnels.length===0?`<div class="card empty"><div class="empty-icon">🚀</div><div class="st" style="margin-bottom:8px">Creá tu primer funnel</div><p style="color:#64748B;margin-bottom:18px">Organizá tus páginas de ventas</p><button class="btn btn-p" onclick="newFunnel()">+ Crear Funnel</button></div>`:''}
+    ${DATA.funnels.map(f=>`
+      <div class="card" style="padding:14px 18px;margin-bottom:9px">
+        <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+          <div style="width:9px;height:9px;border-radius:50%;background:${f.status==='active'?'#10B981':f.status==='paused'?'#F59E0B':'#64748B'};flex-shrink:0"></div>
+          <div style="flex:1;min-width:0">
+            <div style="display:flex;align-items:center;gap:7px;margin-bottom:3px;flex-wrap:wrap">
+              <span style="font-size:14px;font-weight:600">${f.name}</span>
+              <span class="badge bm">${f.type}</span>
+              <span class="badge ${f.status==='active'?'be':f.status==='paused'?'bam':'bm'}">${f.status}</span>
+            </div>
+            <div style="font-size:12px;color:#64748B">Visitas: ${f.visits||0} · Rev: $${f.revenue||0}</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <button class="btn btn-s btn-sm" onclick="editFunnel('${f.id}')">✏️ Editar</button>
+            <button class="btn btn-g btn-sm" onclick="delFunnel('${f.id}')" style="color:#F43F5E">🗑️</button>
+          </div>
+        </div>
+      </div>`).join("")}`;
+}
+
+function newFunnel() {
+  openModal("Nuevo Funnel", `
+    <div class="fg"><div class="lbl">Nombre *</div><input class="inp" id="f-name" placeholder="Ej: Lead Magnet SaaS"/></div>
+    <div class="fg"><div class="lbl">Tipo</div><select class="inp" id="f-type">
+      ${["Lead Generation","Webinar","Product Launch","Membership","Appointment Booking","Ecommerce","SaaS","Coaching"].map(t=>`<option>${t}</option>`).join("")}
+    </select></div>
+    <div class="fg"><div class="lbl">Estado</div><select class="inp" id="f-status"><option>draft</option><option>active</option><option>paused</option></select></div>
+    <div class="fg"><div class="lbl">Revenue ($)</div><input class="inp" id="f-revenue" type="number" value="0"/></div>
+  `, async () => {
+    const name = document.getElementById("f-name").value.trim();
+    if(!name){flash("El nombre es obligatorio","r");return;}
+    const btn = document.getElementById("modal-save-btn");
+    btn.disabled=true;btn.textContent="Guardando...";
+    const {error} = await sb.from("funnels").insert({
+      name, type:document.getElementById("f-type").value,
+      status:document.getElementById("f-status").value,
+      revenue:+document.getElementById("f-revenue").value||0
+    });
+    if(error){flash("Error: "+error.message,"r");btn.disabled=false;btn.textContent="Guardar";return;}
+    closeModal();await loadAll();flash("Funnel creado ✅");
+  });
+}
+
+async function editFunnel(id) {
+  const f = DATA.funnels.find(x=>x.id===id);
+  if(!f) return;
+  openModal("Editar Funnel", `
+    <div class="fg"><div class="lbl">Nombre *</div><input class="inp" id="f-name" value="${f.name||''}"/></div>
+    <div class="fg"><div class="lbl">Tipo</div><select class="inp" id="f-type">
+      ${["Lead Generation","Webinar","Product Launch","Membership","Appointment Booking","Ecommerce","SaaS","Coaching"].map(t=>`<option ${t===f.type?'selected':''}>${t}</option>`).join("")}
+    </select></div>
+    <div class="fg"><div class="lbl">Estado</div><select class="inp" id="f-status">
+      ${["draft","active","paused"].map(s=>`<option ${s===f.status?'selected':''}>${s}</option>`).join("")}
+    </select></div>
+    <div class="fg"><div class="lbl">Revenue ($)</div><input class="inp" id="f-revenue" type="number" value="${f.revenue||0}"/></div>
+  `, async () => {
+    const name = document.getElementById("f-name").value.trim();
+    if(!name){flash("El nombre es obligatorio","r");return;}
+    const btn = document.getElementById("modal-save-btn");
+    btn.disabled=true;btn.textContent="Guardando...";
+    const {error} = await sb.from("funnels").update({
+      name, type:document.getElementById("f-type").value,
+      status:document.getElementById("f-status").value,
+      revenue:+document.getElementById("f-revenue").value||0
+    }).eq("id",id);
+    if(error){flash("Error: "+error.message,"r");btn.disabled=false;btn.textContent="Guardar";return;}
+    closeModal();await loadAll();flash("Funnel actualizado ✅");
+  });
+}
+
+async function delFunnel(id) {
+  if(!confirm("¿Eliminar funnel?"))return;
+  await sb.from("funnels").delete().eq("id",id);
+  await loadAll();flash("Funnel eliminado");
+}
+
+function renderCRM() {
+  document.getElementById("v-crm").innerHTML = `
+    <div class="sh">
+      <div><div class="st" style="font-size:19px">CRM</div><div style="font-size:13px;color:#64748B">${DATA.contacts.length} contactos</div></div>
+      <button class="btn btn-p" onclick="newContact()">+ Nuevo contacto</button>
+    </div>
+    ${DATA.contacts.length===0?`<div class="card empty"><div class="empty-icon">👥</div><div class="st" style="margin-bottom:8px">Sin contactos aún</div><button class="btn btn-p" onclick="newContact()">+ Añadir contacto</button></div>`:''}
+    <div style="overflow-x:auto;border-radius:12px;border:1px solid #1E2D45;background:#111827">
+    ${DATA.contacts.length>0?`<table class="tbl" style="min-width:560px">
+      <thead><tr><th>Contacto</th><th>Email</th><th>Score</th><th>Stage</th><th>LTV</th><th></th></tr></thead>
+      <tbody>${DATA.contacts.map((c,i)=>`
+        <tr>
+          <td><div style="display:flex;align-items:center;gap:8px"><div class="av" style="width:28px;height:28px;background:${avColors[i%6]}">${ini(c.name)}</div>${c.name}</div></td>
+          <td>${c.email}</td>
+          <td><span style="font-weight:600;color:${+c.score>80?'#10B981':+c.score>50?'#F59E0B':'#F43F5E'}">${c.score}</span></td>
+          <td><span class="badge ba">${c.stage}</span></td>
+          <td style="color:#10B981;font-weight:600">$${c.ltv||0}</td>
+          <td><button class="btn btn-g btn-sm" onclick="editContact('${c.id}')">✏️</button> <button class="btn btn-g btn-sm" onclick="delContact('${c.id}')" style="color:#F43F5E">🗑️</button></td>
+        </tr>`).join("")}</tbody>
+    </table>`:''}
+    </div>`;
+}
+
+const STAGES = ["Lead","Qualified","Hot Lead","Proposal","Negotiation","Closed Won","Cold","Nurture"];
+
+function newContact() {
+  openModal("Nuevo contacto", `
+    <div class="fg"><div class="lbl">Nombre *</div><input class="inp" id="c-name" placeholder="Juan García"/></div>
+    <div class="fg"><div class="lbl">Email *</div><input class="inp" id="c-email" placeholder="juan@email.com"/></div>
+    <div class="fg"><div class="lbl">Teléfono</div><input class="inp" id="c-phone" placeholder="+54 11 1234-5678"/></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="fg"><div class="lbl">Stage</div><select class="inp" id="c-stage">${STAGES.map(s=>`<option>${s}</option>`).join("")}</select></div>
+      <div class="fg"><div class="lbl">Score (0-100)</div><input class="inp" id="c-score" type="number" min="0" max="100" value="50"/></div>
+    </div>
+    <div class="fg"><div class="lbl">LTV ($)</div><input class="inp" id="c-ltv" type="number" value="0"/></div>
+    <div class="fg"><div class="lbl">Tags (coma separados)</div><input class="inp" id="c-tags" placeholder="SaaS, VIP"/></div>
+  `, async () => {
+    const name=document.getElementById("c-name").value.trim(), email=document.getElementById("c-email").value.trim();
+    if(!name||!email){flash("Nombre y email obligatorios","r");return;}
+    const btn=document.getElementById("modal-save-btn");btn.disabled=true;btn.textContent="Guardando...";
+    const tags=document.getElementById("c-tags").value;
+    const {error}=await sb.from("contacts").insert({
+      name,email,phone:document.getElementById("c-phone").value||null,
+      stage:document.getElementById("c-stage").value,
+      score:+document.getElementById("c-score").value||0,
+      ltv:+document.getElementById("c-ltv").value||0,
+      tags:tags?tags.split(",").map(t=>t.trim()).filter(Boolean):[]
+    });
+    if(error){flash("Error: "+error.message,"r");btn.disabled=false;btn.textContent="Guardar";return;}
+    closeModal();await loadAll();flash("Contacto creado ✅");
+  });
+}
+
+async function editContact(id) {
+  const c=DATA.contacts.find(x=>x.id===id);if(!c)return;
+  openModal("Editar contacto", `
+    <div class="fg"><div class="lbl">Nombre *</div><input class="inp" id="c-name" value="${c.name||''}"/></div>
+    <div class="fg"><div class="lbl">Email *</div><input class="inp" id="c-email" value="${c.email||''}"/></div>
+    <div class="fg"><div class="lbl">Teléfono</div><input class="inp" id="c-phone" value="${c.phone||''}"/></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="fg"><div class="lbl">Stage</div><select class="inp" id="c-stage">${STAGES.map(s=>`<option ${s===c.stage?'selected':''}>${s}</option>`).join("")}</select></div>
+      <div class="fg"><div class="lbl">Score</div><input class="inp" id="c-score" type="number" value="${c.score||0}"/></div>
+    </div>
+    <div class="fg"><div class="lbl">LTV ($)</div><input class="inp" id="c-ltv" type="number" value="${c.ltv||0}"/></div>
+    <div class="fg"><div class="lbl">Tags</div><input class="inp" id="c-tags" value="${Array.isArray(c.tags)?c.tags.join(", "):(c.tags||'')}"/></div>
+  `, async () => {
+    const name=document.getElementById("c-name").value.trim(),email=document.getElementById("c-email").value.trim();
+    if(!name||!email){flash("Nombre y email obligatorios","r");return;}
+    const btn=document.getElementById("modal-save-btn");btn.disabled=true;btn.textContent="Guardando...";
+    const tags=document.getElementById("c-tags").value;
+    const {error}=await sb.from("contacts").update({
+      name,email,phone:document.getElementById("c-phone").value||null,
+      stage:document.getElementById("c-stage").value,
+      score:+document.getElementById("c-score").value||0,
+      ltv:+document.getElementById("c-ltv").value||0,
+      tags:tags?tags.split(",").map(t=>t.trim()).filter(Boolean):[]
+    }).eq("id",id);
+    if(error){flash("Error: "+error.message,"r");btn.disabled=false;btn.textContent="Guardar";return;}
+    closeModal();await loadAll();flash("Contacto actualizado ✅");
+  });
+}
+
+async function delContact(id){if(!confirm("¿Eliminar?"))return;await sb.from("contacts").delete().eq("id",id);await loadAll();flash("Eliminado");}
+
+function renderEmail() {
+  document.getElementById("v-email").innerHTML = `
+    <div class="sh">
+      <div><div class="st" style="font-size:19px">Email Marketing</div><div style="font-size:13px;color:#64748B">${DATA.campaigns.length} campañas</div></div>
+      <button class="btn btn-p" onclick="newCampaign()">+ Nueva Campaña</button>
+    </div>
+    ${DATA.campaigns.length===0?`<div class="card empty"><div class="empty-icon">📧</div><div class="st" style="margin-bottom:8px">Sin campañas aún</div><button class="btn btn-p" onclick="newCampaign()">+ Nueva Campaña</button></div>`:''}
+    ${DATA.campaigns.map(c=>`
+      <div class="card" style="padding:14px 18px;margin-bottom:9px">
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+          <div style="width:34px;height:34px;border-radius:8px;background:#312E81;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:16px">📧</div>
+          <div style="flex:1;min-width:0">
+            <div style="font-size:14px;font-weight:600;margin-bottom:2px">${c.name}</div>
+            <div style="font-size:12px;color:#64748B">Asunto: ${c.subject||'—'}</div>
+          </div>
+          <span class="badge ${c.status==='active'?'be':c.status==='sent'?'ba':'bm'}">${c.status}</span>
+          <button class="btn btn-s btn-sm" onclick="editCampaign('${c.id}')">✏️ Editar</button>
+          <button class="btn btn-g btn-sm" onclick="delCampaign('${c.id}')" style="color:#F43F5E">🗑️</button>
+        </div>
+      </div>`).join("")}`;
+}
+
+function newCampaign(){
+  openModal("Nueva Campaña",`
+    <div class="fg"><div class="lbl">Nombre *</div><input class="inp" id="em-name" placeholder="Ej: Bienvenida Onboarding"/></div>
+    <div class="fg"><div class="lbl">Asunto *</div><input class="inp" id="em-subject" placeholder="¡Bienvenido! 🚀"/></div>
+    <div class="fg"><div class="lbl">Cuerpo</div><textarea class="inp" id="em-body" style="height:100px;resize:vertical" placeholder="Escribí tu email..."></textarea></div>
+    <div class="fg"><div class="lbl">Estado</div><select class="inp" id="em-status"><option>draft</option><option>active</option><option>sent</option><option>paused</option></select></div>
+  `, async()=>{
+    const name=document.getElementById("em-name").value.trim(),subject=document.getElementById("em-subject").value.trim();
+    if(!name||!subject){flash("Nombre y asunto obligatorios","r");return;}
+    const btn=document.getElementById("modal-save-btn");btn.disabled=true;btn.textContent="Guardando...";
+    const {error}=await sb.from("email_campaigns").insert({name,subject,body:document.getElementById("em-body").value,status:document.getElementById("em-status").value});
+    if(error){flash("Error: "+error.message,"r");btn.disabled=false;btn.textContent="Guardar";return;}
+    closeModal();await loadAll();flash("Campaña creada ✅");
+  });
+}
+
+async function editCampaign(id){
+  const c=DATA.campaigns.find(x=>x.id===id);if(!c)return;
+  openModal("Editar Campaña",`
+    <div class="fg"><div class="lbl">Nombre *</div><input class="inp" id="em-name" value="${c.name||''}"/></div>
+    <div class="fg"><div class="lbl">Asunto *</div><input class="inp" id="em-subject" value="${c.subject||''}"/></div>
+    <div class="fg"><div class="lbl">Cuerpo</div><textarea class="inp" id="em-body" style="height:100px;resize:vertical">${c.body||''}</textarea></div>
+    <div class="fg"><div class="lbl">Estado</div><select class="inp" id="em-status">${["draft","active","sent","paused"].map(s=>`<option ${s===c.status?'selected':''}>${s}</option>`).join("")}</select></div>
+  `, async()=>{
+    const name=document.getElementById("em-name").value.trim(),subject=document.getElementById("em-subject").value.trim();
+    if(!name||!subject){flash("Nombre y asunto obligatorios","r");return;}
+    const btn=document.getElementById("modal-save-btn");btn.disabled=true;btn.textContent="Guardando...";
+    const {error}=await sb.from("email_campaigns").update({name,subject,body:document.getElementById("em-body").value,status:document.getElementById("em-status").value}).eq("id",id);
+    if(error){flash("Error: "+error.message,"r");btn.disabled=false;btn.textContent="Guardar";return;}
+    closeModal();await loadAll();flash("Campaña actualizada ✅");
+  });
+}
+async function delCampaign(id){if(!confirm("¿Eliminar?"))return;await sb.from("email_campaigns").delete().eq("id",id);await loadAll();flash("Eliminada");}
+
+function renderCheckout(){
+  const rev=DATA.orders.filter(o=>o.status==="completed").reduce((s,o)=>s+(+o.amount||0),0);
+  document.getElementById("v-checkout").innerHTML=`
+    <div class="sh">
+      <div><div class="st" style="font-size:19px">Checkout & Órdenes</div><div style="font-size:13px;color:#64748B">${DATA.orders.length} órdenes · $${rev.toLocaleString()} revenue</div></div>
+      <button class="btn btn-p" onclick="newOrder()">+ Nueva Orden</button>
+    </div>
+    <div class="sg">
+      <div class="sc"><div class="sl">Revenue</div><div class="sv" style="color:#10B981">$${rev.toLocaleString()}</div></div>
+      <div class="sc"><div class="sl">Total órdenes</div><div class="sv" style="color:#6366F1">${DATA.orders.length}</div></div>
+      <div class="sc"><div class="sl">Completadas</div><div class="sv" style="color:#10B981">${DATA.orders.filter(o=>o.status==="completed").length}</div></div>
+      <div class="sc"><div class="sl">Pendientes</div><div class="sv" style="color:#F59E0B">${DATA.orders.filter(o=>o.status==="pending").length}</div></div>
+    </div>
+    ${DATA.orders.length===0?`<div class="card empty"><div class="empty-icon">💳</div><div class="st" style="margin-bottom:8px">Sin órdenes aún</div><button class="btn btn-p" onclick="newOrder()">+ Nueva Orden</button></div>`:''}
+    ${DATA.orders.length>0?`<div style="overflow-x:auto;border-radius:12px;border:1px solid #1E2D45;background:#111827">
+    <table class="tbl" style="min-width:480px">
+      <thead><tr><th>Producto</th><th>Monto</th><th>Estado</th><th>Cliente</th><th>Fecha</th><th></th></tr></thead>
+      <tbody>${DATA.orders.map(o=>{
+        const ct=DATA.contacts.find(c=>c.id===o.contact_id);
+        return`<tr>
+          <td>${o.product}</td>
+          <td style="color:#10B981;font-weight:600">$${o.amount}</td>
+          <td><select class="inp" style="padding:3px 7px;font-size:12px;width:auto" onchange="updOrder('${o.id}',this.value)">${["pending","completed","refunded","cancelled"].map(s=>`<option ${s===o.status?'selected':''}>${s}</option>`).join("")}</select></td>
+          <td>${ct?ct.name:'—'}</td>
+          <td style="font-size:12px;color:#64748B">${o.created_at?new Date(o.created_at).toLocaleDateString("es-AR"):'—'}</td>
+          <td><button class="btn btn-g btn-sm" onclick="delOrder('${o.id}')" style="color:#F43F5E">🗑️</button></td>
+        </tr>`;}).join("")}
+      </tbody>
+    </table></div>`:''}`;
+}
+
+function newOrder(){
+  openModal("Nueva Orden",`
+    <div class="fg"><div class="lbl">Cliente</div><select class="inp" id="o-contact"><option value="">Sin cliente</option>${DATA.contacts.map(c=>`<option value="${c.id}">${c.name}</option>`).join("")}</select></div>
+    <div class="fg"><div class="lbl">Producto *</div><input class="inp" id="o-product" placeholder="Ej: Plan Pro Anual"/></div>
+    <div class="fg"><div class="lbl">Monto ($) *</div><input class="inp" id="o-amount" type="number" placeholder="297"/></div>
+    <div class="fg"><div class="lbl">Estado</div><select class="inp" id="o-status"><option>pending</option><option>completed</option><option>refunded</option><option>cancelled</option></select></div>
+  `,async()=>{
+    const product=document.getElementById("o-product").value.trim(),amount=document.getElementById("o-amount").value;
+    if(!product||!amount){flash("Producto y monto obligatorios","r");return;}
+    const btn=document.getElementById("modal-save-btn");btn.disabled=true;btn.textContent="Guardando...";
+    const cid=document.getElementById("o-contact").value;
+    const {error}=await sb.from("orders").insert({product,amount:+amount,status:document.getElementById("o-status").value,contact_id:cid||null});
+    if(error){flash("Error: "+error.message,"r");btn.disabled=false;btn.textContent="Guardar";return;}
+    closeModal();await loadAll();flash("Orden creada ✅");
+  });
+}
+async function updOrder(id,status){await sb.from("orders").update({status}).eq("id",id);await loadAll();}
+async function delOrder(id){if(!confirm("¿Eliminar?"))return;await sb.from("orders").delete().eq("id",id);await loadAll();flash("Eliminada");}
+
+function renderAnalytics(){
+  const rev=DATA.orders.filter(o=>o.status==="completed").reduce((s,o)=>s+(+o.amount||0),0);
+  const score=DATA.contacts.length?Math.round(DATA.contacts.reduce((s,c)=>s+(+c.score||0),0)/DATA.contacts.length):0;
+  const stg={};DATA.contacts.forEach(c=>{stg[c.stage]=(stg[c.stage]||0)+1;});
+  document.getElementById("v-analytics").innerHTML=`
+    <div style="margin-bottom:18px"><div class="st" style="font-size:19px">Analytics</div><div style="display:flex;align-items:center;gap:7px;margin-top:3px"><span class="ld"></span><span style="font-size:13px;color:#64748B">Datos reales de Supabase</span></div></div>
+    <div class="sg">
+      <div class="sc" style="border-left:3px solid #10B981"><div class="sl">Revenue</div><div class="sv" style="color:#10B981">$${rev.toLocaleString()}</div></div>
+      <div class="sc" style="border-left:3px solid #6366F1"><div class="sl">Contactos</div><div class="sv" style="color:#6366F1">${DATA.contacts.length}</div></div>
+      <div class="sc" style="border-left:3px solid #F59E0B"><div class="sl">Funnels activos</div><div class="sv" style="color:#F59E0B">${DATA.funnels.filter(f=>f.status==="active").length}</div></div>
+      <div class="sc" style="border-left:3px solid #8B5CF6"><div class="sl">Score prom.</div><div class="sv" style="color:#8B5CF6">${score}/100</div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+      <div class="card">
+        <div class="st" style="margin-bottom:12px">Contactos por Stage</div>
+        ${Object.keys(stg).length===0?'<p style="color:#64748B">Sin datos aún</p>':''}
+        ${Object.entries(stg).map(([stage,count],i)=>`
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:7px">
+            <div style="font-size:12px;color:#94A3B8;width:100px;flex-shrink:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${stage}</div>
+            <div style="flex:1;height:22px;background:#1A2235;border-radius:5px;overflow:hidden">
+              <div style="height:100%;width:${(count/DATA.contacts.length)*100}%;background:${avColors[i%6]};display:flex;align-items:center;padding-left:6px"><span style="font-size:11px;font-weight:600;color:white">${count}</span></div>
+            </div>
+            <div style="font-size:12px;font-weight:600;width:32px;text-align:right">${Math.round((count/DATA.contacts.length)*100)}%</div>
+          </div>`).join("")}
+      </div>
+      <div class="card">
+        <div class="st" style="margin-bottom:12px">Resumen general</div>
+        ${[
+          {l:"Órdenes completadas",v:DATA.orders.filter(o=>o.status==="completed").length,c:"#10B981"},
+          {l:"Órdenes pendientes",v:DATA.orders.filter(o=>o.status==="pending").length,c:"#F59E0B"},
+          {l:"Campañas activas",v:DATA.campaigns.filter(c=>c.status==="active").length,c:"#6366F1"},
+          {l:"Campañas borradores",v:DATA.campaigns.filter(c=>c.status==="draft").length,c:"#94A3B8"},
+          {l:"Total funnels",v:DATA.funnels.length,c:"#F59E0B"},
+        ].map(s=>`<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #1E2D4522"><span style="font-size:13px;color:#94A3B8">${s.l}</span><span style="font-size:13px;font-weight:600;color:${s.c}">${s.v}</span></div>`).join("")}
+      </div>
+    </div>`;
+}
+
+function renderSettings(){
+  document.getElementById("v-settings").innerHTML=`
+    <div class="st" style="font-size:19px;margin-bottom:18px">Configuración</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+      <div class="card">
+        <div class="st" style="margin-bottom:14px">Conexión Supabase</div>
+        <div class="fg"><div class="lbl">Project URL</div><input class="inp" readonly value="${SURL}" style="font-size:11px"/></div>
+        <div class="fg"><div class="lbl">API Key</div><input class="inp" readonly value="eyJhbGci••••••" style="font-size:11px"/></div>
+        <div class="al al-e">✅ Conectado y funcionando</div>
+      </div>
+      <div class="card">
+        <div class="st" style="margin-bottom:14px">Próximas integraciones</div>
+        ${[{n:"Stripe (cobros reales)",i:"💳"},{n:"Resend (email real)",i:"📧"},{n:"MercadoPago",i:"💙"},{n:"WhatsApp API",i:"💬"}].map(x=>`
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid #1E2D4522">
+            <div style="display:flex;align-items:center;gap:7px">${x.i} <span style="font-size:13px">${x.n}</span></div>
+            <span class="badge bm">Próximamente</span>
+          </div>`).join("")}
+      </div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <div class="st" style="margin-bottom:12px">Workspace</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div class="fg"><div class="lbl">Negocio</div><input class="inp" value="Mi Empresa"/></div>
+        <div class="fg"><div class="lbl">Email</div><input class="inp" value="alanalvarezezequiel@gmail.com"/></div>
+      </div>
+      <button class="btn btn-p">Guardar cambios</button>
+    </div>`;
+}
+
+// INIT
+buildNav();
+loadAll();
+</script>
+</body>
+</html>
